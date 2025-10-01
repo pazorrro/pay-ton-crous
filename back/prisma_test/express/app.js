@@ -6,30 +6,61 @@ const prisma = new PrismaClient()
 
 // `app` is a regular express application, enhanced with express-x services and real-time features
 const app = expressX()
-/*
-// create two CRUD database services with the Prisma methods: `create`, 'findUnique', etc.
-app.createService('user', {
-   findUnique: prisma.User.findUnique,
-   create: prisma.User.create,
-   update: prisma.User.update,
-   delete: prisma.User.delete,
-})
-*/
-app.createService('todo', {
-   findUnique: prisma.Todo.findUnique,
-   create: prisma.Todo.create,
-   update: prisma.Todo.update,
-   delete: prisma.Todo.delete,
-})
+
+
+app.createService("user", {
+    findUnique: (args) => prisma.user.findUnique(args),
+    create: (args) => prisma.user.create({ data: args }),
+    update: (args) =>
+        prisma.user.update({
+            where: { id: args.id },
+            data: args,
+        }),
+    delete: (args) =>
+        prisma.user.delete({
+            where: { id: args.id },
+        }),
+});
+
+app.createService("post", {
+    findUnique: (args) => prisma.post.findUnique(args),
+    create: (args) => prisma.post.create({ data: args }),
+    update: (args) =>
+        prisma.post.update({
+            where: { id: args.id },
+            data: args,
+        }),
+    delete: (args) =>
+        prisma.post.delete({
+            where: { id: args.id },
+        }),
+});
+
+
+app.createService("commentaire", {
+    findUnique: (args) => prisma.commentaire.findUnique(args),
+    create: (args) => prisma.commentaire.create({ data: args }),
+    update: (args) =>
+        prisma.commentaire.update({
+            where: { id: args.id },
+            data: args,
+        }),
+    delete: (args) =>
+        prisma.commentaire.delete({
+            where: { id: args.id },
+        }),
+});
+
+
 
 // publish
-app.service('todo').publish(async (user, context) => {
+app.service('user').publish(async (user, context) => {
    return ['connected'] //channel names et ce chanel a la liste de ses observateurs
 })
 
-// subscribe
 app.addConnectListener((socket) => {
-   app.joinChannel('connected', socket)
-})
+    app.joinChannel("posts", socket);
+});
 
-app.httpServer.listen(8000, () => console.log(`App listening at http://localhost:8000`))
+
+app.httpServer.listen(8080, () => console.log(`App listening at http://localhost:8080`))
