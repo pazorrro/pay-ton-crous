@@ -1,5 +1,18 @@
-<script setup lang="ts">
+<script setup>
+import { ref } from "vue";
+import ProfilModal from "./ProfilModal.vue";
+import PostAddModal from "./PostModal.vue"; // Correct import
 
+const showProfil = ref(false);
+const showPostAdd = ref(false);
+
+function openProfil() {
+  showProfil.value = true;
+}
+
+function openAddPost() {
+  showPostAdd.value = true;
+}
 </script>
 
 <template>
@@ -28,27 +41,29 @@
 
           <!-- Ajouter un post -->
           <li class="nav-item">
-            <a href="/ajout-post" class="btn d-flex align-items-center">
-              <i class="bi bi-plus-lg me-2"></i> Ajouter un post
-            </a>
+            <button @click="openAddPost">
+              + Ajouter un post
+            </button>
           </li>
 
           <!-- Profil -->
           <li class="nav-item">
-            <a href="/profil" class="d-flex align-items-center">
+            <button @click="openProfil" class="d-flex align-items-center">
               <img src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
                    class="rounded-circle border"
                    style="width:40px; height:40px; object-fit:cover;"
                    alt="profil">
-            </a>
+            </button>
           </li>
         </ul>
       </div>
     </div>
-  </nav>
 
+    <!-- Modals -->
+    <ProfilModal v-if="showProfil" @close="showProfil = false" />
+    <PostAddModal v-if="showPostAdd" @close="showPostAdd = false" />
+  </nav>
 </template>
 
 <style scoped>
-
 </style>
