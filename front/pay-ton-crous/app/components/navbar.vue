@@ -7,7 +7,7 @@
     <div class="container-fluid">
 
       <!-- Brand -->
-      <a class="navbar-brand fw-bold text-dark" href="#">Pay7Crous</a>
+      <a class="navbar-brand fw-bold text-dark" href="/">Pay7Crous</a>
 
       <!-- Hamburger (mobile) -->
       <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarRight" aria-controls="navbarRight" aria-expanded="false" aria-label="Toggle navigation">
@@ -35,7 +35,7 @@
 
           <!-- Profil -->
           <li class="nav-item">
-            <a href="#" class="d-flex align-items-center">
+            <a href="/profil" class="d-flex align-items-center">
               <img src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
                    class="rounded-circle border"
                    style="width:40px; height:40px; object-fit:cover;"
