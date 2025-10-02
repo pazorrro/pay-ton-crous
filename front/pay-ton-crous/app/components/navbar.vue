@@ -28,7 +28,7 @@
 
           <!-- Ajouter un post -->
           <li class="nav-item">
-            <a href="#" class="btn d-flex align-items-center">
+            <a href="/ajout-post" class="btn d-flex align-items-center">
               <i class="bi bi-plus-lg me-2"></i> Ajouter un post
             </a>
           </li>

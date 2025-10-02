@@ -51,7 +51,7 @@ async function createPost() {
 <template>
   <div class="d-flex justify-content-center align-items-center vh-100 bg-light">
     <div class="card shadow p-4" style="max-width: 600px; width: 100%;">
-      <h3 class="text-center mb-4">Ajouter un Post</h3>
+      <h3 class="text-center mb-4">Balance ton crous</h3>
 
       <!-- Formulaire -->
       <form @submit.prevent="createPost">
