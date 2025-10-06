@@ -22,8 +22,9 @@ const loading = ref(false);
 const error = ref("");
 const success = ref("");
 
-// Simule un utilisateur connecté (à remplacer par le vrai id du user connecté)
-const currentUserId = 2;
+//recupérer pseudo de l'utilisateur connecté dans le cache sessionStorage
+const pseudo = sessionStorage.getItem("pseudo");
+const currentUserPseudo = pseudo;
 
 async function createPost() {
   error.value = "";
@@ -33,7 +34,7 @@ async function createPost() {
   try {
     const newPost = await app.service("post").create({
       ...post.value,
-      authorId: currentUserId,
+      authorPseudo: currentUserPseudo,
     });
 
     success.value = "Post ajouté avec succès ✅";

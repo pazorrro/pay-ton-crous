@@ -14,7 +14,7 @@ const success = ref("");
 const loading = ref(true);
 
 //recupérer pseudo de l'utilisateur connecté dans le cache sessionStorage
-const pseudo = sessionStorage.getItem("pseudo");
+const pseudo = sessionStorage.getItem("pseudo_user");
 
 
 async function getUser() {
