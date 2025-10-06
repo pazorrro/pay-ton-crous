@@ -55,14 +55,14 @@ async function handleLogin(){
       <form @submit.prevent="handleLogin">
         <div class="mb-3">
         <label for="pseudo" class="form-label">Pseudo</label>
-          <input
+        <input
             id="pseudo"
             v-model="pseudo"
             type="text"
             class="form-control form-control-lg"
             placeholder="Entre ton pseudo"
             required
-          />
+        />
         </div>
 
         <div class="mb-4">
