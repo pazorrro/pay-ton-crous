@@ -4,8 +4,7 @@ generator client {
 }
 
 model User {
-  id          Int           @id @default(autoincrement())
-  pseudo      String
+  pseudo      String        @id @unique
   mdp         String
   email       String
   photo       String
@@ -22,16 +21,16 @@ model Post {
   titre       String
   description String
   date        String
-  authorId    Int
-  author      User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User          @relation(fields: [authorId], references: [pseudo], onDelete: Cascade)
   Commentaire Commentaire[]
   Dislike     Dislike[]
 }
 
 model Dislike {
   postId Int
-  userId Int
-  author User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  author User @relation(fields: [userId], references: [pseudo], onDelete: Cascade)
   post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([postId, userId])
@@ -43,8 +42,8 @@ model Commentaire {
   date  String
 
   postId   Int
-  authorId Int
-  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User @relation(fields: [authorId], references: [pseudo], onDelete: Cascade)
   post     Post @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
