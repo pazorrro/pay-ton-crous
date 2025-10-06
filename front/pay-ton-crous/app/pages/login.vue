@@ -1,15 +1,46 @@
 <script setup>
-// Pas besoin de logique pour l'instant, mais tu pourrais ajouter
-// ton form handling ici plus tard
+import { io } from "socket.io-client";
+import expressXClient from "@jcbuisson/express-x-client/src";
+
+const socket = io("http://localhost:8080", { transports: ["websocket"] });
+const app = expressXClient(socket);
+
 import { ref } from 'vue'
 
-const email = ref('')
+const pseudo = ref('')
 const password = ref('')
+const error = ref('')
+const success = ref('')
+const loading = ref(false)
 
-const handleLogin = () => {
-  console.log('Email:', email.value)
-  console.log('Password:', password.value)
-  // Tu pourras ici faire ton appel API, redirection, etc.
+async function handleLogin(){
+  error.value = "";
+  success.value = "";
+  loading.value = true;
+
+  if (!sessionStorage.getItem("pseudo")) {
+  sessionStorage.setItem("pseudo", "null");
+  }
+
+  try {
+    const pseudo_db = await app.service("user").findUnique({
+        where: { pseudo: pseudo.value }
+    });
+    // Vérification du mot de passe avec celui stocké dans la base de données
+    if (pseudo_db.mdp !== password.value) {
+        throw new Error("Mot de passe incorrect");
+    }
+
+    success.value = "Connexion réussie ✅";
+    sessionStorage.setItem("pseudo", pseudo.value);
+    window.location.href = "/"; // Redirection vers la page d'accueil
+
+  } catch (err) {
+    console.error(err);
+    error.value = "Erreur lors de la connexion";
+  } finally {
+    loading.value = false;
+  }
 }
 </script>
 
@@ -23,13 +54,13 @@ const handleLogin = () => {
 
       <form @submit.prevent="handleLogin">
         <div class="mb-3">
-          <label for="email" class="form-label">Adresse email</label>
+        <label for="pseudo" class="form-label">Pseudo</label>
           <input
-            id="email"
-            v-model="email"
-            type="email"
+            id="pseudo"
+            v-model="pseudo"
+            type="text"
             class="form-control form-control-lg"
-            placeholder="exemple@email.com"
+            placeholder="Entre ton pseudo"
             required
           />
         </div>

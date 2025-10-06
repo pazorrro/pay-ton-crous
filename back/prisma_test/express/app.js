@@ -13,7 +13,7 @@ app.createService("user", {
     create: (args) => prisma.user.create({ data: args }),
     update: (args) =>
         prisma.user.update({
-            where: { id: args.id },
+            where: { pseudo: args.pseudo },
             data: args,
         }),
     delete: (args) =>
