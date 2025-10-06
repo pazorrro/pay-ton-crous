@@ -13,10 +13,14 @@ const error = ref("");
 const success = ref("");
 const loading = ref(true);
 
+//recupérer pseudo de l'utilisateur connecté dans le cache sessionStorage
+const pseudo = sessionStorage.getItem("pseudo");
+
+
 async function getUser() {
   try {
     const data = await app.service("user").findUnique({
-      where: { id: 2 },
+      where: { pseudo: pseudo },
     });
     user.value = data;
   } catch (err) {
@@ -32,7 +36,6 @@ async function updateUser() {
   success.value = "";
   try {
     const updated = await app.service("user").update({
-      id: user.value.id,
       pseudo: user.value.pseudo,
       email: user.value.email,
       photo: user.value.photo,
