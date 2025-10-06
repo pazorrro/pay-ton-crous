@@ -7,7 +7,7 @@ const prisma = new PrismaClient()
 // `app` is a regular express application, enhanced with express-x services and real-time features
 const app = expressX()
 
-
+// gestion utilisateurs
 app.createService("user", {
     findUnique: (args) => prisma.user.findUnique(args),
     create: (args) => prisma.user.create({ data: args }),
@@ -22,6 +22,7 @@ app.createService("user", {
         }),
 });
 
+// gestion posts
 app.createService("post", {
     findUnique: (args) => prisma.post.findUnique(args),
     create: (args) => prisma.post.create({ data: args }),
@@ -36,7 +37,7 @@ app.createService("post", {
         }),
 });
 
-
+// gestion commentaires
 app.createService("commentaire", {
     findUnique: (args) => prisma.commentaire.findUnique(args),
     create: (args) => prisma.commentaire.create({ data: args }),
@@ -55,7 +56,7 @@ app.createService("commentaire", {
 
 // publish
 app.service('user').publish(async (user, context) => {
-   return ['connected'] //channel names et ce chanel a la liste de ses observateurs
+   return ['posts'] //channel names et ce chanel a la liste de ses observateurs
 })
 
 app.addConnectListener((socket) => {

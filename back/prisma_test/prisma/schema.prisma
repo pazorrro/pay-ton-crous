@@ -6,6 +6,7 @@ generator client {
 model User {
   id          Int           @id @default(autoincrement())
   pseudo      String
+  mdp         String
   email       String
   photo       String
   ecole       String
