@@ -6,12 +6,32 @@ const socket = io("http://localhost:8080", { transports: ["websocket"] });
 const app = expressXClient(socket);
 
 import { ref } from 'vue'
+import { onMounted } from 'vue'
 
 const pseudo = ref('')
 const password = ref('')
 const error = ref('')
 const success = ref('')
 const loading = ref(false)
+
+onMounted(async () => {
+  //redondante, mais permet de vérifier la session à chaque fois que l'utilisateur arrive sur la page
+  if (process.client) {
+    const storedPseudo = sessionStorage.getItem("pseudo_user");
+    if (storedPseudo && storedPseudo !== "null") {
+      try {
+        const pseudo_db = await app.service("user").findUnique({
+          where: { pseudo: storedPseudo },
+        });
+        if (pseudo_db) {
+          window.location.href = "/";
+        }
+      } catch (err) {
+        console.warn("Erreur lors de la vérification de session :", err);
+      }
+    }
+  }
+});
 
 async function handleLogin(){
   error.value = "";
