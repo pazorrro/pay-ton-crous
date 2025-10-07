@@ -18,8 +18,8 @@ async function handleLogin(){
   success.value = "";
   loading.value = true;
 
-  if (!sessionStorage.getItem("pseudo")) {
-  sessionStorage.setItem("pseudo", "null");
+  if (!sessionStorage.getItem("pseudo_user")) {
+    sessionStorage.setItem("pseudo_user", "null");
   }
 
   try {
@@ -32,7 +32,7 @@ async function handleLogin(){
     }
 
     success.value = "Connexion réussie ✅";
-    sessionStorage.setItem("pseudo", pseudo.value);
+    sessionStorage.setItem("pseudo_user", pseudo.value);
     window.location.href = "/"; // Redirection vers la page d'accueil
 
   } catch (err) {
