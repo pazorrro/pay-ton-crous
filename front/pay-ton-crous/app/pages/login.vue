@@ -14,6 +14,7 @@ const error = ref('')
 const success = ref('')
 const loading = ref(false)
 
+
 onMounted(async () => {
   //redondante, mais permet de vérifier la session à chaque fois que l'utilisateur arrive sur la page
   if (process.client) {
@@ -48,7 +49,9 @@ async function handleLogin(){
     });
     // Vérification du mot de passe avec celui stocké dans la base de données
     if (pseudo_db.mdp !== password.value) {
-        throw new Error("Mot de passe incorrect");
+      error.value = "Mot de passe incorrect ❌";
+      loading.value = false;
+      return;
     }
 
     success.value = "Connexion réussie ✅";
@@ -95,6 +98,10 @@ async function handleLogin(){
             placeholder="********"
             required
           />
+        </div>
+        
+        <div v-if="error" class="alert alert-danger" role="alert">
+          {{ error }}
         </div>
 
         <button type="submit" class="btn btn-danger w-100 btn-lg">
