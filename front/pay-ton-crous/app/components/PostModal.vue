@@ -23,8 +23,7 @@ const error = ref("");
 const success = ref("");
 
 //recupérer pseudo de l'utilisateur connecté dans le cache sessionStorage
-const pseudo = sessionStorage.getItem("pseudo");
-const currentUserPseudo = pseudo;
+const pseudo = sessionStorage.getItem("pseudo_user");
 
 async function createPost() {
   error.value = "";
@@ -32,9 +31,10 @@ async function createPost() {
   loading.value = true;
 
   try {
+    console.log(pseudo);
     const newPost = await app.service("post").create({
       ...post.value,
-      authorPseudo: currentUserPseudo,
+      authorPseudo: pseudo,
     });
 
     success.value = "Post ajouté avec succès ✅";
