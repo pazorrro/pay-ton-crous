@@ -1,7 +1,7 @@
-<script setup>
-import {ref} from "vue";
+<script setup> 
+import {ref, onMounted} from "vue";
 import ProfilModal from "./ProfilModal.vue";
-import PostAddModal from "./PostModal.vue"; // Correct import
+import PostAddModal from "./PostModal.vue"; 
 
 const showProfil = ref(false);
 const showPostAdd = ref(false);
@@ -14,16 +14,22 @@ function openAddPost() {
   showPostAdd.value = true;
 }
 
-
 const connected = ref(false);
-if (process.client) {
-  // Récupérer des données depuis sessionStorage
-  var pseudo_user = sessionStorage.getItem("pseudo_user");
-  if (pseudo_user !== null) {
+
+// Vérifier côté client
+onMounted(() => {
+  const pseudo_user = sessionStorage.getItem("pseudo_user");
+  if (pseudo_user) {
     connected.value = true;
   }
+});
+
+// Déconnexion
+function logout() {
+  sessionStorage.removeItem("pseudo_user"); 
+  connected.value = false;
+  window.location.href = "/login"; // redirection vers page login
 }
-console.log(connected.value);
 </script>
 
 <template>
@@ -51,27 +57,35 @@ console.log(connected.value);
             <span class="nav-link text-muted">balance ton crous !</span>
           </li>
 
-          <!-- Ajouter un post -->
-
-          <div v-if="connected">
-
+          <!-- Si connecté -->
+          <template v-if="connected">
+            
+            <!-- Ajouter un post -->
             <li class="nav-item">
-              <button @click="openAddPost">
+              <button class="btn btn-success" @click="openAddPost">
                 + Ajouter un post
               </button>
             </li>
 
             <!-- Profil -->
             <li class="nav-item">
-              <button @click="openProfil" class="d-flex align-items-center">
+              <button @click="openProfil" class="btn p-0 d-flex align-items-center">
                 <img
-                    src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                    class="rounded-circle border"
-                    style="width:40px; height:40px; object-fit:cover;"
-                    alt="profil">
+                  src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
+                  class="rounded-circle border"
+                  style="width:40px; height:40px; object-fit:cover;"
+                  alt="profil">
               </button>
             </li>
-          </div>
+
+           <!-- Déconnexion -->
+          <li class="nav-item">
+            <button class="btn btn-outline-danger d-flex align-items-center" @click="logout" title="Déconnexion">
+              <i class="bi bi-box-arrow-right"></i>
+            </button>
+          </li>
+
+          </template>
         </ul>
       </div>
     </div>
@@ -81,6 +95,3 @@ console.log(connected.value);
     <PostAddModal v-if="showPostAdd" @close="showPostAdd = false"/>
   </nav>
 </template>
-
-<style scoped>
-</style>
