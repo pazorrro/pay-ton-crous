@@ -9,20 +9,22 @@ model User {
   email       String
   photo       String
   ecole       String
-  posts       Post[]
+  posts       Post[]        @relation("UserPosts")
   Commentaire Commentaire[]
   Dislike     Dislike[]
 }
 
 model Post {
-  id          Int           @id @default(autoincrement())
+  id          Int    @id @default(autoincrement())
   crous       String
   photo       String
   titre       String
   description String
   date        String
-  authorId    String
-  author      User          @relation(fields: [authorId], references: [pseudo], onDelete: Cascade)
+
+  authorPseudo String
+  author       User   @relation("UserPosts", fields: [authorPseudo], references: [pseudo], onDelete: Cascade)
+
   Commentaire Commentaire[]
   Dislike     Dislike[]
 }
@@ -30,8 +32,8 @@ model Post {
 model Dislike {
   postId Int
   userId String
-  author User @relation(fields: [userId], references: [pseudo], onDelete: Cascade)
-  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User   @relation(fields: [userId], references: [pseudo], onDelete: Cascade)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([postId, userId])
 }
@@ -43,8 +45,8 @@ model Commentaire {
 
   postId   Int
   authorId String
-  author   User @relation(fields: [authorId], references: [pseudo], onDelete: Cascade)
-  post     Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author   User   @relation(fields: [authorId], references: [pseudo], onDelete: Cascade)
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
 datasource db {

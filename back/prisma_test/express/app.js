@@ -55,7 +55,7 @@ app.createService("commentaire", {
 
 
 // publish
-app.service('user').publish(async (user, context) => {
+app.service('post').publish(async (post, context) => {
    return ['posts'] //channel names et ce chanel a la liste de ses observateurs
 })
 
