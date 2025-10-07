@@ -2,7 +2,6 @@
 // vérifier si l'utilisateur est connecté
 
 if (process.client) {
-  sessionStorage.setItem("pseudo_user", "pazorro");
   // Récupérer des données depuis sessionStorage
   var pseudo_user = sessionStorage.getItem("pseudo_user");
   if (pseudo_user == null) {
