@@ -5,8 +5,20 @@ import expressXClient from "@jcbuisson/express-x-client/src";
 
 const emit = defineEmits(["close"]);
 
-const socket = io("http://localhost:8080", { transports: ["websocket"] });
-const app = expressXClient(socket);
+//const socket = io("http://localhost:8080", { transports: ["websocket"] });
+//const app = expressXClient(socket);
+
+const { $socket, $app } = useNuxtApp();
+
+onMounted(() => {
+  if ($socket) {
+    $socket.on("connect", () => {
+      console.log("Socket connecté !");
+    });
+  } else {
+    console.warn("Socket non disponible !");
+  }
+});
 
 // Données du formulaire
 const post = ref({
@@ -32,7 +44,7 @@ async function createPost() {
   loading.value = true;
 
   try {
-    const newPost = await app.service("post").create({
+    const newPost = await $app.service("post").create({
       ...post.value,
       authorPseudo: currentUserPseudo,
     });

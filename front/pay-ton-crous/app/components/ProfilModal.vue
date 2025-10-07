@@ -5,8 +5,21 @@ import expressXClient from "@jcbuisson/express-x-client/src";
 
 const emit = defineEmits(["close"]);
 
-const socket = io("http://localhost:8080", { transports: ["websocket"] });
-const app = expressXClient(socket);
+//const socket = io("http://localhost:8080", { transports: ["websocket"] });
+//const app = expressXClient(socket);
+
+const { $socket, $app } = useNuxtApp();
+
+onMounted(() => {
+  if ($socket) {
+    $socket.on("connect", () => {
+      console.log("Socket connecté !");
+    });
+  } else {
+    console.warn("Socket non disponible !");
+  }
+});
+
 
 const user = ref(null);
 const error = ref("");
@@ -19,7 +32,7 @@ const pseudo = sessionStorage.getItem("pseudo_user");
 
 async function getUser() {
   try {
-    const data = await app.service("user").findUnique({
+    const data = await $app.service("user").findUnique({
       where: { pseudo: pseudo },
     });
     user.value = data;
@@ -35,7 +48,7 @@ async function updateUser() {
   error.value = "";
   success.value = "";
   try {
-    const updated = await app.service("user").update({
+    const updated = await $app.service("user").update({
       pseudo: user.value.pseudo,
       email: user.value.email,
       photo: user.value.photo,

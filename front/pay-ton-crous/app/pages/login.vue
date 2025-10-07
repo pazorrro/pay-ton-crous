@@ -1,9 +1,11 @@
 <script setup>
-import { io } from "socket.io-client";
-import expressXClient from "@jcbuisson/express-x-client/src";
+//import { io } from "socket.io-client";
+//import expressXClient from "@jcbuisson/express-x-client/src";
 
-const socket = io("http://localhost:8080", { transports: ["websocket"] });
-const app = expressXClient(socket);
+//const socket = io("http://localhost:8080", { transports: ["websocket"] });
+//const app = expressXClient(socket);
+
+const { $socket, $app } = useNuxtApp();
 
 import { ref } from 'vue'
 import { onMounted } from 'vue'
@@ -16,12 +18,20 @@ const loading = ref(false)
 
 
 onMounted(async () => {
+  if ($socket) {
+    $socket.on("connect", () => {
+      console.log("Socket connecté !");
+    });
+  } else {
+    console.warn("Socket non disponible !");
+  }
+
   //redondante, mais permet de vérifier la session à chaque fois que l'utilisateur arrive sur la page
   if (process.client) {
     const storedPseudo = sessionStorage.getItem("pseudo_user");
     if (storedPseudo && storedPseudo !== "null") {
       try {
-        const pseudo_db = await app.service("user").findUnique({
+        const pseudo_db = await $app.service("user").findUnique({
           where: { pseudo: storedPseudo },
         });
         if (pseudo_db) {
@@ -44,7 +54,7 @@ async function handleLogin(){
   }
 
   try {
-    const pseudo_db = await app.service("user").findUnique({
+    const pseudo_db = await $app.service("user").findUnique({
         where: { pseudo: pseudo.value }
     });
     // Vérification du mot de passe avec celui stocké dans la base de données
