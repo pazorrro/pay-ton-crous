@@ -15,6 +15,7 @@
                alt="image post">
         </div>
 
+
         <!-- Contenu à droite -->
         <div class="col-md-7 d-flex flex-column">
           <!-- Header -->
