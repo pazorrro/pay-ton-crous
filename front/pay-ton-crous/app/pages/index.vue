@@ -3,6 +3,7 @@ import {ref, onMounted} from "vue";
 
 const {$socket, $app} = useNuxtApp();
 
+
 const loading = ref(false);
 const error = ref("");
 const success = ref("");
@@ -17,7 +18,6 @@ if (process.client) {
 }
 
 async function getManyPosts() {
-  console.log("getManyPosts");
   error.value = "";
   success.value = "";
   loading.value = true;
@@ -34,9 +34,16 @@ async function getManyPosts() {
   }
 }
 
+function handleNewPost(newPost) {
+  console.log("📩 Nouveau post reçu via canal ou créé localement :", newPost);
+  dbPosts.value.unshift(newPost);
+}
+
 onMounted(() => {
-  getManyPosts(); // Appel direct, pas besoin d’assigner le résultat
+  $app.service('post').on('created', handleNewPost);
+  getManyPosts();
 });
+
 </script>
 
 <template>

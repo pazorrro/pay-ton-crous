@@ -3,8 +3,6 @@ import { ref } from "vue";
 
 const emit = defineEmits(["close"]);
 
-//const socket = io("http://localhost:8080", { transports: ["websocket"] });
-//const app = expressXClient(socket);
 
 const { $socket, $app } = useNuxtApp();
 
@@ -47,10 +45,11 @@ async function createPost() {
     });
 
     success.value = "Post ajouté avec succès ✅";
-    console.log("Post créé :", newPost);
 
     // Reset du formulaire
     post.value = { titre: "", description: "", crous: "", photo: "", date: "" };
+    // on envoie sur la socket qu'on a post éun post
+
   } catch (err) {
     console.error(err);
     error.value = "Erreur lors de la création du post ❌";

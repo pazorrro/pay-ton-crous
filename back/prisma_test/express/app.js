@@ -57,11 +57,14 @@ app.createService("commentaire", {
 
 // publish
 app.service('post').publish(async (post, context) => {
-   return ['posts'] //channel names et ce chanel a la liste de ses observateurs
+    console.log("on passe par ici")
+   return ["post"] //channel names et ce chanel a la liste de ses observateurs
 })
 
 app.addConnectListener((socket) => {
-    app.joinChannel("posts", socket);
+    // display yes
+    console.log("on passe la")
+    app.joinChannel("post", socket);
 });
 
 

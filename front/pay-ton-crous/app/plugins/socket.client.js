@@ -15,7 +15,6 @@ export default defineNuxtPlugin(() => {
   } else {
     console.log("Réutilisation de la connexion socket existante");
   }
-
   return {
     provide: {
       socket,
