@@ -25,7 +25,7 @@ app.createService("user", {
 // gestion posts
 app.createService("post", {
     findUnique: (args) => prisma.post.findUnique(args),
-    findMany: () => prisma.post.findMany(),
+    findMany: () => prisma.post.findMany({}),
     create: (args) => prisma.post.create({ data: args }),
     update: (args) =>
         prisma.post.update({
