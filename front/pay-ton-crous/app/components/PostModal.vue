@@ -1,7 +1,5 @@
 <script setup>
 import { ref } from "vue";
-import { io } from "socket.io-client";
-import expressXClient from "@jcbuisson/express-x-client/src";
 
 const emit = defineEmits(["close"]);
 
