@@ -54,7 +54,7 @@ onMounted(() => {
 
 
         <div class="container my-4">
-          <div class="card shadow-sm border-light bg-white">
+          <div class="card shadow-sm bg-white">
             <div class="row g-0">
 
               <!-- Image à gauche -->
@@ -84,7 +84,7 @@ onMounted(() => {
                 <div class="p-3 flex-grow-1" style="overflow-y:auto;">
                   <h5 class="fw-bold">{{ value.titre }}</h5>
                   <p class="mb-4">
-                    >{{ value.description }}
+                    {{ value.description }}
                   </p>
 
                   <!-- Actions -->
@@ -98,6 +98,7 @@ onMounted(() => {
 
                   <!-- Section Commentaires -->
                   <div class="border-top pt-2" style="max-height: 200px; overflow-y: auto;">
+
                     <div class="d-flex mb-3">
                       <img
                           src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
@@ -106,56 +107,6 @@ onMounted(() => {
                       <div>
                         <span class="fw-bold">SATFFA7</span><br>
                         <small class="text-muted">Après a l'A7 c'est mieux</small>
-                      </div>
-                    </div>
-                    <div class="d-flex mb-3">
-                      <img
-                          src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                          class="rounded-circle me-2"
-                          style="width:35px; height:35px; object-fit:cover;" alt="avatar">
-                      <div>
-                        <span class="fw-bold">JIJOUX</span><br>
-                        <small class="text-muted">On mange quand des cajoux ? 🤔</small>
-                      </div>
-                    </div>
-                    <div class="d-flex mb-3">
-                      <img
-                          src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                          class="rounded-circle me-2"
-                          style="width:35px; height:35px; object-fit:cover;" alt="avatar">
-                      <div>
-                        <span class="fw-bold">SATFFA7</span><br>
-                        <small class="text-muted">Après a l'A7 c'est mieux</small>
-                      </div>
-                    </div>
-                    <div class="d-flex mb-3">
-                      <img
-                          src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                          class="rounded-circle me-2"
-                          style="width:35px; height:35px; object-fit:cover;" alt="avatar">
-                      <div>
-                        <span class="fw-bold">JIJOUX</span><br>
-                        <small class="text-muted">On mange quand des cajoux ? 🤔</small>
-                      </div>
-                    </div>
-                    <div class="d-flex mb-3">
-                      <img
-                          src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                          class="rounded-circle me-2"
-                          style="width:35px; height:35px; object-fit:cover;" alt="avatar">
-                      <div>
-                        <span class="fw-bold">SATFFA7</span><br>
-                        <small class="text-muted">Après a l'A7 c'est mieux</small>
-                      </div>
-                    </div>
-                    <div class="d-flex mb-3">
-                      <img
-                          src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                          class="rounded-circle me-2"
-                          style="width:35px; height:35px; object-fit:cover;" alt="avatar">
-                      <div>
-                        <span class="fw-bold">JIJOUX</span><br>
-                        <small class="text-muted">On mange quand des cajoux ? 🤔</small>
                       </div>
                     </div>
 
@@ -175,16 +126,6 @@ onMounted(() => {
 
             </div>
           </div>
-        </div>
-
-
-        <div class="card-body">
-          <h5 class="card-title">{{ value.titre }}</h5>
-          <h6 class="card-subtitle mb-2 text-muted">
-            Par {{ value.authorPseudo }} le {{ new Date(value.date).toLocaleDateString() }}
-          </h6>
-          <p class="card-text">{{ value.description }}</p>
-          <p class="card-text"><small class="text-muted">Crous: {{ value.crous }}</small></p>
         </div>
       </div>
     </div>
