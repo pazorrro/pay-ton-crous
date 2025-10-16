@@ -46,9 +46,11 @@ async function createPost() {
 
     success.value = "Post ajouté avec succès ✅";
 
-    // Reset du formulaire
-    post.value = { titre: "", description: "", crous: "", photo: "", date: "" };
-    // on envoie sur la socket qu'on a post éun post
+    // fermeture de la modal après 1.5s
+    setTimeout(() => {
+      closeModal();
+    }, 1500);
+
 
   } catch (err) {
     console.error(err);
@@ -66,7 +68,7 @@ function closeModal() {
 <template>
   <div class="modal fade show d-block" style="background: rgba(0,0,0,0.5);" tabindex="-1">
     <div class="modal-dialog">
-      <div class="modal-content">
+      <div class="modal-content" v-if="!success">
         <!-- Header -->
         <div class="modal-header">
           <h5 class="modal-title">Ajouter un post</h5>
@@ -102,7 +104,6 @@ function closeModal() {
             </div>
 
             <div v-if="error" class="alert alert-danger text-center">{{ error }}</div>
-            <div v-if="success" class="alert alert-success text-center">{{ success }}</div>
 
             <div class="text-center">
               <button type="submit" class="btn btn-dark w-100" :disabled="loading">
@@ -113,6 +114,7 @@ function closeModal() {
           </form>
         </div>
       </div>
+      <div v-if="success" class="alert alert-success text-center">{{ success }}</div>
     </div>
   </div>
 </template>
@@ -122,6 +124,6 @@ function closeModal() {
   display: block;
 }
 .modal-content {
-  border-radius: 10px;
+  border-radius: 3px;
 }
 </style>

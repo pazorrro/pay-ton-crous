@@ -1,10 +1,10 @@
 <script setup>
 import {ref, onMounted} from "vue";
 
-const {$socket, $app} = useNuxtApp();
+const {$app} = useNuxtApp();
 
 
-const loading = ref(false);
+const loading = ref(true);
 const error = ref("");
 const success = ref("");
 const dbPosts = ref([]); // Variable réactive pour stocker les posts
@@ -20,15 +20,16 @@ if (process.client) {
 async function getManyPosts() {
   error.value = "";
   success.value = "";
-  loading.value = true;
 
   try {
     const res = await $app.service("post").findMany();
     dbPosts.value = res; // On stocke la réponse dans la ref
     console.log("Tous les posts récupérés :", dbPosts.value);
+    loading.value = false;
   } catch (err) {
     console.error(err);
     error.value = "Erreur lors de la récupération des posts ❌";
+    loading.value = false;
   } finally {
     loading.value = false;
   }
@@ -36,18 +37,21 @@ async function getManyPosts() {
 
 function handleNewPost(newPost) {
   console.log("📩 Nouveau post reçu via canal ou créé localement :", newPost);
-  dbPosts.value.unshift(newPost);
 }
 
 onMounted(() => {
-  $app.service('post').on('created', handleNewPost);
+  $app.service('post').on('create', (post) => {
+    console.log("on recoit un post" + post);
+    post.isNew = true;
+    dbPosts.value.unshift(post); // Ajouter le nouveau post au début de la liste
+  });
   getManyPosts();
 });
 
 </script>
 
 <template>
-  <div class="container col-md-6">
+  <div class="container col-md-6 my-5">
 
     <!-- Indicateur de chargement -->
     <div v-if="loading" class="text-center my-3">Chargement...</div>
@@ -59,9 +63,13 @@ onMounted(() => {
     <div v-if="dbPosts.length">
       <div v-for="(value, index) in dbPosts" :key="index" class="card mb-3">
 
-
-        <div class="container my-4">
-          <div class="card shadow-sm bg-white">
+        <div class="container">
+          <div class="card shadow-lg bg-white" :class="[{ 'new-post': value.isNew }]">
+            <div v-if="value.isNew">
+              <div class="alert alert-info text-center m-0 rounded-0">
+                Nouveau post
+              </div>
+            </div>
             <div class="row g-0">
 
               <!-- Image à gauche -->
@@ -144,3 +152,14 @@ onMounted(() => {
 
   </div>
 </template>
+
+<style scoped>
+
+  .new-post {
+    border: 2px solid lightblue !important;
+  }
+
+  .card{
+    border : none;
+  }
+</style>
