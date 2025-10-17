@@ -41,6 +41,7 @@ app.createService("post", {
 // gestion commentaires
 app.createService("commentaire", {
     findUnique: (args) => prisma.commentaire.findUnique(args),
+    findMany: () => prisma.commentaire.findMany({}),
     create: (args) => prisma.commentaire.create({ data: args }),
     update: (args) =>
         prisma.commentaire.update({
@@ -91,12 +92,18 @@ app.service('dislike').publish(async (dislike, context) => {
     console.log("on passe dislike")
    return ["dislike"] //channel names et ce chanel a la liste de ses observateurs
 })
+// publish commentaire
+app.service('commentaire').publish(async (commentaire, context) => {
+    console.log("on passe par ici")
+   return ["commentaire"] 
+})
 
 app.addConnectListener((socket) => {
     // display yes
     console.log("on passe la")
     app.joinChannel("post", socket);
     app.joinChannel("dislike", socket);
+    app.joinChannel("commentaire", socket);
 });
 
 

@@ -8,6 +8,7 @@ const loading = ref(true);
 const error = ref("");
 const success = ref("");
 const dbPosts = ref([]); // Variable réactive pour stocker les posts
+const commentaires = ref([]); // Variable réactive pour stocker les commentaires  
 const dbDislike = ref([]); // Variable réactive pour stocker les posts
 const pseudo_user = ref("");
 
@@ -34,6 +35,50 @@ async function getManyPosts() {
     console.error(err);
     error.value = "Erreur lors de la récupération des posts ❌";
     loading.value = false;
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function getManyCommentaires() {
+  error.value = "";
+  success.value = "";
+
+  try {
+    const resC = await $app.service("commentaire").findMany();
+    console.log("Tous les commentaires récupérés :", resC);
+    commentaires.value = resC; // On stocke la réponse dans la ref
+  } catch (err) {
+    console.error(err);
+    error.value = "Erreur lors de la récupération des commentaires ❌";
+    loading.value = false;
+  } finally {
+    loading.value = false;
+  }
+}
+
+
+async function createCommentaire() {
+  error.value = "";
+  success.value = "";
+  loading.value = true;
+
+  try {
+    const newComment = await $app.service("commentaire").create({
+      ...commentaire.value,
+    });
+
+    success.value = "Commentaire ajouté avec succès ✅";
+
+    // fermeture de la modal après 1.5s
+    setTimeout(() => {
+      closeModal();
+    }, 1500);
+
+
+  } catch (err) {
+    console.error(err);
+    error.value = "Erreur lors de la création du commentaire ❌";
   } finally {
     loading.value = false;
   }
@@ -124,6 +169,7 @@ onMounted(() => {
     dbDislike.value.unshift(dislike); // Ajouter le nouveau dislike
   });
   getManyPosts();
+  getManyCommentaires();
   getManyDislike();
 });
 
@@ -203,30 +249,30 @@ onMounted(() => {
 
                   <!-- Section Commentaires -->
                   <div class="border-top pt-2" style="max-height: 200px; overflow-y: auto;">
-
-                    <div class="d-flex mb-3">
+                    <div v-for="comment in commentaires.filter(c => c.postId === value.id)" :key="comment.id" class="d-flex mb-2">
                       <img
-                          src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                          class="rounded-circle me-2"
-                          style="width:35px; height:35px; object-fit:cover;" alt="avatar">
+                        src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
+                        class="rounded-circle me-2"
+                        style="width:35px; height:35px; object-fit:cover;" alt="avatar">
                       <div>
-                        <span class="fw-bold">SATFFA7</span><br>
-                        <small class="text-muted">Après a l'A7 c'est mieux</small>
+                        <span class="fw-bold">{{ comment.authorId }}</span><br>
+                        <small class="text-muted">{{ comment.texte }}</small>
                       </div>
                     </div>
-
                   </div>
                 </div>
 
                 <!-- Ajout commentaire -->
-                <div class="border-top p-3 d-flex">
+                <form @submit.prevent="createCommentaire" class="border-top p-3 d-flex">
                   <img
                       src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
                       class="rounded-circle me-2"
                       style="width:40px; height:40px; object-fit:cover;" alt="avatar">
+                  <input type="hidden" name="idPost" :value="value.id">
+                  <input type="hidden" name="authorId" :value="pseudo_user">
                   <input type="text" class="form-control rounded-pill" placeholder="Ajouter un commentaire...">
-                  <button class="btn btn-primary ms-2 rounded-pill">Envoyer</button>
-                </div>
+                  <button type="submit" class="btn btn-primary ms-2 rounded-pill">Envoyer</button>
+                </form>
               </div>
 
             </div>
