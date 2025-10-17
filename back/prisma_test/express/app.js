@@ -53,6 +53,31 @@ app.createService("commentaire", {
         }),
 });
 
+// gestion dislike
+app.createService("dislike", {
+    findMany: () => prisma.dislike.findMany({}),
+    create: (args) => prisma.dislike.create({ data: args }),
+      delete: (args) => {
+    // On récupère le pseudo et l'id depuis l'objet envoyé par le front
+    const userPseudo = args.author?.connect?.pseudo;
+    const postId = args.post?.connect?.id;
+
+    if (!userPseudo || !postId) {
+      throw new Error("userPseudo ou postId manquant pour supprimer le dislike");
+    }
+
+    return prisma.dislike.delete({
+      where: {
+        postId_userId: {
+          userId: userPseudo,
+          postId: postId,
+        },
+      },
+    });
+  },
+
+});
+
 
 
 // publish
@@ -61,10 +86,17 @@ app.service('post').publish(async (post, context) => {
    return ["post"] //channel names et ce chanel a la liste de ses observateurs
 })
 
+// dislike
+app.service('dislike').publish(async (dislike, context) => {
+    console.log("on passe dislike")
+   return ["dislike"] //channel names et ce chanel a la liste de ses observateurs
+})
+
 app.addConnectListener((socket) => {
     // display yes
     console.log("on passe la")
     app.joinChannel("post", socket);
+    app.joinChannel("dislike", socket);
 });
 
 

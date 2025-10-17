@@ -8,12 +8,16 @@ const loading = ref(true);
 const error = ref("");
 const success = ref("");
 const dbPosts = ref([]); // Variable réactive pour stocker les posts
+const dbDislike = ref([]); // Variable réactive pour stocker les posts
+const pseudo_user = ref("");
 
 // Vérifier si l'utilisateur est connecté
 if (process.client) {
-  const pseudo_user = sessionStorage.getItem("pseudo_user");
-  if (!pseudo_user) {
+  const pseudo = sessionStorage.getItem("pseudo_user");
+  if (!pseudo) {
     window.location.href = "/login";
+  } else {
+    pseudo_user.value = pseudo;
   }
 }
 
@@ -34,6 +38,75 @@ async function getManyPosts() {
     loading.value = false;
   }
 }
+async function getManyDislike() {
+  error.value = "";
+  success.value = "";
+
+  try {
+    const res = await $app.service("dislike").findMany();
+    dbDislike.value = res; // On stocke la réponse dans la ref
+    console.log("Tous les dislikes récupérés :", dbDislike.value);
+    loading.value = false;
+  } catch (err) {
+    console.error(err);
+    error.value = "Erreur lors de la récupération des dislikes ❌";
+    loading.value = false;
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function addDislike(id) {
+  error.value = "";
+  success.value = "";
+  loading.value = true;
+
+  try {
+    const newDislike = await $app.service("dislike").create({
+      author: { connect: { pseudo: pseudo_user.value } },
+      post: { connect: { id: id } }
+    });
+
+    success.value = "Dislike ajouté avec succès ✅";
+
+  } catch (err) {
+    console.error(err);
+    error.value = "Erreur lors de l'ajout du dislike ❌";
+  } finally {
+    loading.value = false;
+  }
+}
+async function deleteDislike(id) {
+  error.value = "";
+  success.value = "";
+  loading.value = true;
+
+  try {
+    console.log("Delete dislike for:", pseudo_user.value, id);
+    console.log(dbDislike.value.filter(d => d.postId === id && d.userId === pseudo_user.value));
+    const dislike = await $app.service("dislike").delete({
+      author: { connect: { pseudo: pseudo_user.value} },
+      post: { connect: { id: id } }
+    });
+
+    // Retirer du tableau local
+    dbDislike.value = dbDislike.value.filter(
+      d => !(d.postId === id && d.userId === pseudo_user.value)
+    );
+
+    success.value = "Dislike supprimé avec succès ✅";
+
+
+
+  } catch (err) {
+    console.error(err);
+    error.value = "Erreur lors de la suppression du dislike ❌";
+  } finally {
+    loading.value = false;
+  }
+}
+
+
 
 function handleNewPost(newPost) {
   console.log("📩 Nouveau post reçu via canal ou créé localement :", newPost);
@@ -45,7 +118,13 @@ onMounted(() => {
     post.isNew = true;
     dbPosts.value.unshift(post); // Ajouter le nouveau post au début de la liste
   });
+  $app.service('dislike').on('create', (dislike) => {
+    console.log("on recoit un dislike" + dislike);
+    //dislike.isNew = true;
+    dbDislike.value.unshift(dislike); // Ajouter le nouveau dislike
+  });
   getManyPosts();
+  getManyDislike();
 });
 
 </script>
@@ -103,9 +182,20 @@ onMounted(() => {
                   </p>
 
                   <!-- Actions -->
-                  <div v-if="value.dislike" class="d-flex justify-content-between text-muted border-top pt-2 mb-3">
-                    <button class="btn btn-sm btn-light"><i
-                        class="bi bi-hand-thumbs-down me-2"></i>>{{ value.dislike.length }}
+                   <!--v-if="dbDislike.length" -->
+                  <div class="d-flex justify-content-between text-muted border-top pt-2 mb-3"> 
+                    <button 
+                      class="btn btn-sm btn-light"
+                      @click="dbDislike.filter(d => d.postId === value.id)
+                                          .some(d => d.userId === pseudo_user)
+                                ? deleteDislike(value.id)
+                                : addDislike(value.id)"
+                    >
+                      <i class="bi bi-hand-thumbs-down me-2"></i>
+                      {{ dbDislike && dbDislike.length > 0
+                          ? dbDislike.filter(d => d.postId === value.id).length
+                          : 0
+                      }}
                     </button>
                     <button class="btn btn-sm btn-light"><i class="bi bi-chat-dots me-2"></i>>{{ value.commentaire }}
                     </button>
