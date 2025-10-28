@@ -11,6 +11,7 @@ const dbPosts = ref([]); // Variable réactive pour stocker les posts
 const commentaires = ref([]); // Variable réactive pour stocker les commentaires  
 const dbDislike = ref([]); // Variable réactive pour stocker les posts
 const pseudo_user = ref("");
+const newCommentText = ref({});
 
 // Vérifier si l'utilisateur est connecté
 if (process.client) {
@@ -58,15 +59,36 @@ async function getManyCommentaires() {
 }
 
 
-async function createCommentaire() {
+async function createCommentaire(postId) {
   error.value = "";
   success.value = "";
   loading.value = true;
 
+  const texte = newCommentText.value[postId];
+  if (!texte) return;
+
   try {
-    const newComment = await $app.service("commentaire").create({
-      ...commentaire.value,
+     const today = new Date();
+    const dateString = today.toLocaleDateString("fr-FR", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit"
     });
+
+    // Création du commentaire
+    const newComment = await $app.service("commentaire").create({
+      texte,
+      date: dateString, // <--- on ajoute la date ici
+      author: { connect: { pseudo: pseudo_user.value } },
+      post: { connect: { id: postId } },
+    });
+    
+    // clean the input field
+    newCommentText.value[postId] = "";
+
+    
 
     success.value = "Commentaire ajouté avec succès ✅";
 
@@ -168,6 +190,11 @@ onMounted(() => {
     //dislike.isNew = true;
     dbDislike.value.unshift(dislike); // Ajouter le nouveau dislike
   });
+  $app.service('commentaire').on('create', (commentaire) => {
+    console.log("on recoit un commentaire" + commentaire);
+    //commentaire.isNew = true;
+    commentaires.value.unshift(commentaire); // Ajouter le nouveau commentaire
+  });
   getManyPosts();
   getManyCommentaires();
   getManyDislike();
@@ -229,23 +256,29 @@ onMounted(() => {
 
                   <!-- Actions -->
                    <!--v-if="dbDislike.length" -->
-                  <div class="d-flex justify-content-between text-muted border-top pt-2 mb-3"> 
-                    <button 
-                      class="btn btn-sm btn-light"
-                      @click="dbDislike.filter(d => d.postId === value.id)
-                                          .some(d => d.userId === pseudo_user)
-                                ? deleteDislike(value.id)
-                                : addDislike(value.id)"
-                    >
-                      <i class="bi bi-hand-thumbs-down me-2"></i>
-                      {{ dbDislike && dbDislike.length > 0
-                          ? dbDislike.filter(d => d.postId === value.id).length
-                          : 0
-                      }}
-                    </button>
-                    <button class="btn btn-sm btn-light"><i class="bi bi-chat-dots me-2"></i>>{{ value.commentaire }}
-                    </button>
-                  </div>
+                  <div class="d-flex justify-content-between align-items-center text-muted border-top pt-2 mb-3">
+  <!-- Bouton Dislike -->
+  <button 
+    class="btn btn-sm btn-light d-flex align-items-center"
+    @click="dbDislike.filter(d => d.postId === value.id)
+                      .some(d => d.userId === pseudo_user)
+              ? deleteDislike(value.id)
+              : addDislike(value.id)"
+  >
+    <i class="bi bi-hand-thumbs-down me-2"></i>
+    <span>{{ dbDislike.filter(d => d.postId === value.id).length }}</span>
+  </button>
+
+  <!-- Compteur de commentaires, même format mais pas bouton -->
+  <div 
+    class="d-flex align-items-center px-3 py-1 rounded"
+    style="border: 1px solid #dee2e6; background-color: transparent; font-size: 0.875rem;"
+  >
+    <i class="bi bi-chat-dots me-2"></i>
+    <span>{{ commentaires.filter(c => c.postId === value.id).length }}</span>
+  </div>
+</div>
+
 
                   <!-- Section Commentaires -->
                   <div class="border-top pt-2" style="max-height: 200px; overflow-y: auto;">
@@ -263,16 +296,18 @@ onMounted(() => {
                 </div>
 
                 <!-- Ajout commentaire -->
-                <form @submit.prevent="createCommentaire" class="border-top p-3 d-flex">
-                  <img
-                      src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                      class="rounded-circle me-2"
-                      style="width:40px; height:40px; object-fit:cover;" alt="avatar">
-                  <input type="hidden" name="idPost" :value="value.id">
-                  <input type="hidden" name="authorId" :value="pseudo_user">
-                  <input type="text" class="form-control rounded-pill" placeholder="Ajouter un commentaire...">
-                  <button type="submit" class="btn btn-primary ms-2 rounded-pill">Envoyer</button>
-                </form>
+                 <form @submit.prevent="createCommentaire(value.id)" class="border-top p-3 d-flex">
+            <img
+              src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg"
+              class="rounded-circle me-2"
+              style="width:40px; height:40px; object-fit:cover;" alt="avatar">
+            <input
+              v-model="newCommentText[value.id]"
+              type="text"
+              class="form-control rounded-pill"
+              placeholder="Ajouter un commentaire..." />
+            <button type="submit" class="btn btn-primary ms-2 rounded-pill">Envoyer</button>
+          </form>
               </div>
 
             </div>
