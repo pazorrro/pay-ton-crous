@@ -187,8 +187,11 @@ onMounted(() => {
   });
   $app.service('dislike').on('create', (dislike) => {
     console.log("on recoit un dislike" + dislike);
-    //dislike.isNew = true;
     dbDislike.value.unshift(dislike); // Ajouter le nouveau dislike
+  });
+    $app.service('dislike').on('delete', (dislike) => {
+    console.log("on recoit un didislike" + dislike);
+    getManyDislike();
   });
   $app.service('commentaire').on('create', (commentaire) => {
     console.log("on recoit un commentaire" + commentaire);
