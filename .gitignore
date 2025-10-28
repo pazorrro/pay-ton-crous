@@ -1,2 +1,26 @@
-.idea
+# Nuxt dev/build outputs
+/front/pay-ton-crous/.output
+/front/pay-ton-crous/.data
+/front/pay-ton-crous/.nuxt/*
+/front/pay-ton-crous/.nitro
+/front/pay-ton-crous/.cache
+/front/pay-ton-crous/dist
+
+# Node dependencies
+/front/pay-ton-crous/node_modules
+
+# Logs
+/front/pay-ton-crous/logs
+front/pay-ton-crous/*.log
+
+# Misc
+/front/pay-ton-crous/.DS_Store
+/front/pay-ton-crous/.fleet
+/front/pay-ton-crous/.idea
+
+# Local env files
+/front/pay-ton-crous/.env
+/front/pay-ton-crous/.env.*
+/front/pay-ton-crous/!.env.example
+
 back/prisma_test/prisma/dev.db
