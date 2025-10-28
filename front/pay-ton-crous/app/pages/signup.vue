@@ -12,7 +12,8 @@ const app = expressXClient(socket)
 const pseudo = ref('')
 const email = ref('')
 const password = ref('')
-const photo = ref('') // optionnel: URL
+const uploader = ref(null)
+const photo = ref('')
 
 const loading = ref(false)
 const error = ref('')
@@ -20,6 +21,9 @@ const success = ref('')
 
 // redirection si déjà connecté
 onMounted(async () => {
+  if (typeof window !== 'undefined') {
+    await import('jcb-upload')
+  }
   if (process.client) {
     const stored = sessionStorage.getItem('pseudo_user')
     if (stored && stored !== 'null') {
@@ -27,6 +31,42 @@ onMounted(async () => {
       window.location.href = '/'
     }
   }
+
+  const el = uploader.value
+
+  // Événement : début d'upload
+  el.addEventListener('upload-start', (e) => {
+    console.log('📤 Start upload:', e.detail.file.name)
+  })
+
+  // Événement : upload d'un chunk
+  el.addEventListener('upload-chunk', async (e) => {
+    const { file, arrayBufferSlice } = e.detail
+
+    try {
+      const res = await app.service('file-upload').create({
+        dirKey: 'uploads',
+        filePath: file.name,
+        arrayBuffer: arrayBufferSlice
+      })
+
+      console.log('Chunk envoyé pour', file.name)
+      photo.value = res.fileName
+    } catch (err) {
+      console.error('Erreur upload chunk:', err)
+    }
+  })
+
+  // Événement : fin d'upload
+  el.addEventListener('upload-end', (e) => {
+    console.log('✅ Upload terminé pour', e.detail.file.name)
+  })
+
+  // Événement : erreur d'upload
+  el.addEventListener('upload-error', (e) => {
+    console.error('❌ Upload error:', e.detail.errorCode)
+  })
+
 })
 
 async function handleSignup() {
@@ -48,8 +88,6 @@ async function handleSignup() {
       return
     }
 
-    // IMPORTANT: idéalement, hash le mot de passe côté serveur avant stockage.
-    // Ici on envoie tel quel parce que l'API actuelle attend `mdp`.
     await app.service('user').create({
       pseudo: pseudo.value,
       mdp: password.value,
@@ -97,8 +135,10 @@ async function handleSignup() {
         </div>
 
         <div class="mb-3">
-          <label for="photo" class="form-label">Photo (URL, optionnel)</label>
-          <input id="photo" v-model="photo" type="text" class="form-control form-control-lg" placeholder="Lien vers ta photo" />
+          <label for="photo" class="form-label">Photo</label>
+          <jcb-upload id="upload" ref="uploader" multiple chunksize="32768" accept="application/pdf, image/*">
+            Drag & drop files or click here.
+          </jcb-upload>
         </div>
 
         <div v-if="error" class="alert alert-danger" role="alert">{{ error }}</div>

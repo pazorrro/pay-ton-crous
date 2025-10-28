@@ -1,11 +1,30 @@
 // app.js
-import { expressX } from '@jcbuisson/express-x'
 import { PrismaClient } from '@prisma/client'
+import * as fs from "node:fs";
+import express from 'express';
+import {EXError, expressX} from '@jcbuisson/express-x';
+import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Get __dirname equivalent for ES modules
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const expressApp = express();
+const app = expressX(expressApp);
 
 const prisma = new PrismaClient()
 
-// `app` is a regular express application, enhanced with express-x services and real-time features
-const app = expressX()
+// BASIC EXPRESS SETUP FIRST - BEFORE ANYTHING ELSE
+expressApp.use(express.json());
+expressApp.use(express.urlencoded({ extended: true }));
+
+
+const uploadsPath = path.join(__dirname, 'uploads');
+
+// Serve static files - THAT'S IT
+app.use('/uploads', express.static(uploadsPath));
+
 
 // gestion utilisateurs
 app.createService("user", {
@@ -79,6 +98,42 @@ app.createService("dislike", {
 
 });
 
+app.createService('file-upload', {
+    // méthode appelée par le front : app.service('file-upload').create(data)
+    async create(data) {
+        console.log('data', data)
+
+        try {
+            // Dossier de base (chemin absolu recommandé)
+            const baseDir = path.resolve('uploads')
+
+            // Récupère l’extension du fichier (ex: ".png", ".jpg", ".pdf")
+            const originalExt = path.extname(data.filePath) || ''
+
+            // Génère un nom de fichier unique aléatoire (UUID-like)
+            const uniqueName = crypto.randomUUID() + originalExt
+
+            // Construit le chemin complet
+            const uploadPath = path.join(baseDir, uniqueName)
+
+            // Crée les dossiers si besoin
+            fs.mkdirSync(path.dirname(uploadPath), { recursive: true })
+
+            // Écrit le chunk (append)
+            await fs.promises.appendFile(uploadPath, Buffer.from(data.arrayBuffer))
+
+            console.log('✅ Chunk écrit:', uploadPath)
+
+            // On renvoie le nom du fichier final pour que le front puisse le stocker en DB
+            return { success: true, fileName: uniqueName }
+        } catch (err) {
+            console.error('Erreur upload :', err)
+            throw new EXError('file-upload-error')
+        }
+    },
+})
+
+
 
 
 // publish
@@ -95,7 +150,7 @@ app.service('dislike').publish(async (dislike, context) => {
 // publish commentaire
 app.service('commentaire').publish(async (commentaire, context) => {
     console.log("on passe par ici")
-   return ["commentaire"] 
+   return ["commentaire"]
 })
 
 app.addConnectListener((socket) => {
@@ -107,4 +162,8 @@ app.addConnectListener((socket) => {
 });
 
 
-app.httpServer.listen(8080, () => console.log(`App listening at http://localhost:8080`))
+// START SERVER
+const PORT = 8080;
+app.httpServer.listen(PORT, () => {
+    console.log(`✅ Server listening at http://localhost:${PORT}`);
+});

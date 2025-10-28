@@ -1,10 +1,13 @@
 <script setup> 
 import {ref, onMounted} from "vue";
 import ProfilModal from "./ProfilModal.vue";
-import PostAddModal from "./PostModal.vue"; 
+import PostAddModal from "./PostModal.vue";
+const {$app} = useNuxtApp();
 
 const showProfil = ref(false);
 const showPostAdd = ref(false);
+const loading = ref(true);
+const user = ref(null);
 
 function openProfil() {
   showProfil.value = true;
@@ -17,12 +20,29 @@ function openAddPost() {
 const connected = ref(false);
 
 // Vérifier côté client
-onMounted(() => {
+onMounted(async () => {
   const pseudo_user = sessionStorage.getItem("pseudo_user");
   if (pseudo_user) {
     connected.value = true;
+
+    try {
+      // on utilise await pour récupérer correctement les données
+      const data = await $app.service("user").findUnique({
+        where: { pseudo: pseudo_user }, // <- pseudo_user depuis la session
+      });
+      user.value = data;
+    } catch (err) {
+      console.error(err);
+      error.value = "Erreur lors de la récupération du profil";
+    } finally {
+      loading.value = false;
+    }
+  } else {
+    loading.value = false;
   }
 });
+
+
 
 // Déconnexion
 function logout() {
@@ -68,15 +88,17 @@ function logout() {
             </li>
 
             <!-- Profil -->
-            <li class="nav-item">
+            <li class="nav-item" v-if="user">
               <button @click="openProfil" class="btn p-0 d-flex align-items-center">
                 <img
-                  src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
-                  class="rounded-circle border"
-                  style="width:40px; height:40px; object-fit:cover;"
-                  alt="profil">
+                    :src="`http://localhost:8080/uploads/${user.photo}`"
+                    class="rounded-circle border"
+                    style="width:40px; height:40px; object-fit:cover;"
+                    :alt="user.pseudo || 'profil'"
+                />
               </button>
             </li>
+
 
            <!-- Déconnexion -->
           <li class="nav-item">
