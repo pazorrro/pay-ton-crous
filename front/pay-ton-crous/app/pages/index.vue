@@ -29,7 +29,7 @@ async function getManyPosts() {
 
   try {
     const res = await $app.service("post").findMany();
-    dbPosts.value = res; // On stocke la réponse dans la ref
+    dbPosts.value = res.reverse(); // On stocke la réponse dans la ref
     console.log("Tous les posts récupérés :", dbPosts.value);
     loading.value = false;
   } catch (err) {
