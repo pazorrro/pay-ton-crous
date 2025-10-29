@@ -11,7 +11,7 @@ const commentaires = ref([]); // Variable réactive pour stocker les commentaire
 const dbDislike = ref([]); // Variable réactive pour stocker les posts
 const pseudo_user = ref("");
 const newCommentText = ref({});
-const userPhotos = ref({})
+const connected_user = ref(null);
 
 // Vérifier si l'utilisateur est connecté
 if (process.client) {
@@ -20,6 +20,14 @@ if (process.client) {
     window.location.href = "/login";
   } else {
     pseudo_user.value = pseudo;
+    try {
+      const user = await $app.service("user").findUnique({
+        where: { pseudo: pseudo },
+      });
+      connected_user.value = user;
+    } catch (err) {
+      console.error(err);
+    }
   }
 }
 
@@ -256,7 +264,7 @@ onMounted(() => {
   getManyPosts();
   getManyCommentaires();
   getManyDislike();
-  
+
 });
 
 </script>
@@ -357,7 +365,7 @@ onMounted(() => {
                 <!-- Ajout commentaire -->
                  <form @submit.prevent="createCommentaire(value.id)" class="border-top p-3 d-flex">
             <img
-                :src="`http://localhost:8080/uploads/${value.photoAuthor}`"
+                :src="`http://localhost:8080/uploads/${connected_user.photo}`"
               class="rounded-circle me-2"
               style="width:40px; height:40px; object-fit:cover;" alt="avatar">
             <input
