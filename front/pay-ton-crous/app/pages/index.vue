@@ -12,6 +12,7 @@ const commentaires = ref([]); // Variable réactive pour stocker les commentaire
 const dbDislike = ref([]); // Variable réactive pour stocker les posts
 const pseudo_user = ref("");
 const newCommentText = ref({});
+const userPhotos = ref({})
 
 // Vérifier si l'utilisateur est connecté
 if (process.client) {
@@ -23,13 +24,29 @@ if (process.client) {
   }
 }
 
+
 async function getManyPosts() {
   error.value = "";
   success.value = "";
 
   try {
     const res = await $app.service("post").findMany();
-    dbPosts.value = res.reverse(); // On stocke la réponse dans la ref
+    const posts = await Promise.all(
+        res.map(async (post) => {
+          console.log(post);
+          const userData = await $app.service("user").findUnique({
+            where: { pseudo: post.authorPseudo },
+          });
+
+          return {
+            ...post,
+            photoAuthor: userData?.photo || null, // ajoute la photo au post
+          };
+        })
+    );
+
+    dbPosts.value = posts.reverse();
+
     console.log("Tous les posts récupérés :", dbPosts.value);
     loading.value = false;
   } catch (err) {
@@ -47,8 +64,20 @@ async function getManyCommentaires() {
 
   try {
     const resC = await $app.service("commentaire").findMany();
+    const commentairesAvecPhoto = await Promise.all(
+        resC.map(async (commentaire) => {
+          const userData = await $app.service("user").findUnique({
+            where: { pseudo: commentaire.authorId },
+          });
+
+          return {
+            ...commentaire,
+            photoAuthor: userData?.photo || null, // ajoute la photo de l'auteur
+          };
+        })
+    );
     console.log("Tous les commentaires récupérés :", resC);
-    commentaires.value = resC; // On stocke la réponse dans la ref
+    commentaires.value = commentairesAvecPhoto;
   } catch (err) {
     console.error(err);
     error.value = "Erreur lors de la récupération des commentaires ❌";
@@ -229,7 +258,7 @@ onMounted(() => {
 
               <!-- Image à gauche -->
               <div class="col-md-5">
-                <img src="https://resto.zepros.fr/sites/default/files/migrate_import/file_image1643890449957.jpeg"
+                <img :src="`http://localhost:8080/uploads/${value.photo}`"
                      class="img-fluid w-100 h-100 rounded-start"
                      style="object-fit: cover; height: 100%; min-height: 500px;"
                      alt="image post">
@@ -241,7 +270,7 @@ onMounted(() => {
                 <!-- Header -->
                 <div class="p-3 d-flex align-items-center border-bottom">
                   <img
-                      src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
+                      :src="`http://localhost:8080/uploads/${value.photoAuthor}`"
                       class="rounded-circle me-2" alt="avatar"
                       style="width:50px; height:50px; object-fit:cover;">
                   <div>
@@ -287,7 +316,7 @@ onMounted(() => {
                   <div class="border-top pt-2" style="max-height: 200px; overflow-y: auto;">
                     <div v-for="comment in commentaires.filter(c => c.postId === value.id)" :key="comment.id" class="d-flex mb-2">
                       <img
-                        src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg?s=612x612&w=0&k=20&c=F26PCPZiy1P3FLZS23GWhKcQ8Buqfx8StHYoX85hq-s="
+                        :src="`http://localhost:8080/uploads/${comment.photoAuthor}`"
                         class="rounded-circle me-2"
                         style="width:35px; height:35px; object-fit:cover;" alt="avatar">
                       <div>
@@ -301,7 +330,7 @@ onMounted(() => {
                 <!-- Ajout commentaire -->
                  <form @submit.prevent="createCommentaire(value.id)" class="border-top p-3 d-flex">
             <img
-              src="https://media.istockphoto.com/id/486869012/fr/photo/ch%C3%A8vre-est-%C3%A0-nous.jpg"
+                :src="`http://localhost:8080/uploads/${value.photoAuthor}`"
               class="rounded-circle me-2"
               style="width:40px; height:40px; object-fit:cover;" alt="avatar">
             <input

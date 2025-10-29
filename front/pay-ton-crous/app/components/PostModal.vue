@@ -2,6 +2,8 @@
 import { ref } from "vue";
 
 const emit = defineEmits(["close"]);
+const uploader = ref(null)
+const photo = ref('')
 
 
 const { $socket, $app } = useNuxtApp();
@@ -14,6 +16,47 @@ onMounted(() => {
   } else {
     console.warn("Socket non disponible !");
   }
+
+  if (typeof window !== 'undefined') {
+    import('jcb-upload')
+  }
+
+  const el = uploader.value
+
+  // Événement : début d'upload
+  el.addEventListener('upload-start', (e) => {
+    console.log('📤 Start upload:', e.detail.file.name)
+  })
+
+  // Événement : upload d'un chunk
+  el.addEventListener('upload-chunk', async (e) => {
+    const { file, arrayBufferSlice } = e.detail
+
+    try {
+      const res = await $app.service('file-upload').create({
+        dirKey: 'uploads',
+        filePath: file.name,
+        arrayBuffer: arrayBufferSlice
+      })
+
+      console.log('Chunk envoyé pour', file.name)
+      photo.value = res.fileName
+    } catch (err) {
+      console.error('Erreur upload chunk:', err)
+    }
+  })
+
+  // Événement : fin d'upload
+  el.addEventListener('upload-end', (e) => {
+    console.log('✅ Upload terminé pour', e.detail.file.name)
+  })
+
+  // Événement : erreur d'upload
+  el.addEventListener('upload-error', (e) => {
+    console.error('❌ Upload error:', e.detail.errorCode)
+  })
+
+
 });
 
 // Données du formulaire
@@ -33,6 +76,8 @@ const success = ref("");
 //recupérer pseudo de l'utilisateur connecté dans le cache sessionStorage
 const pseudo = sessionStorage.getItem("pseudo_user");
 
+
+
 async function createPost() {
   error.value = "";
   success.value = "";
@@ -42,6 +87,7 @@ async function createPost() {
     const newPost = await $app.service("post").create({
       ...post.value,
       authorPseudo: pseudo,
+      photo: photo.value,
     });
 
     success.value = "Post ajouté avec succès ✅";
@@ -95,7 +141,9 @@ function closeModal() {
 
             <div class="mb-3">
               <label class="form-label">Photo (URL)</label>
-              <input v-model="post.photo" type="text" class="form-control" required />
+              <jcb-upload id="upload" ref="uploader" multiple chunksize="32768" accept="application/pdf, image/*">
+                Drag & drop files or click here.
+              </jcb-upload>
             </div>
 
             <div class="mb-3">
