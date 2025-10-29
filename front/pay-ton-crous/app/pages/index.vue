@@ -3,7 +3,6 @@ import {ref, onMounted} from "vue";
 
 const {$app} = useNuxtApp();
 
-
 const loading = ref(true);
 const error = ref("");
 const success = ref("");
@@ -257,6 +256,7 @@ onMounted(() => {
   getManyPosts();
   getManyCommentaires();
   getManyDislike();
+  
 });
 
 </script>
