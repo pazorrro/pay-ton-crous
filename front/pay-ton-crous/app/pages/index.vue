@@ -209,24 +209,51 @@ function handleNewPost(newPost) {
 }
 
 onMounted(() => {
-  $app.service('post').on('create', (post) => {
-    console.log("on recoit un post" + post);
+  $app.service('post').on('create', async (post) => {
+    console.log("on recoit un post", post);
+
+    try {
+      const userData = await $app.service("user").findUnique({
+        where: { pseudo: post.authorPseudo },
+      });
+
+      post.photoAuthor = userData?.photo || null;
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'auteur du post :", error);
+      post.photoAuthor = null;
+    }
+
     post.isNew = true;
-    dbPosts.value.unshift(post); // Ajouter le nouveau post au début de la liste
+    dbPosts.value.unshift(post);
   });
+
   $app.service('dislike').on('create', (dislike) => {
-    console.log("on recoit un dislike" + dislike);
-    dbDislike.value.unshift(dislike); // Ajouter le nouveau dislike
+    console.log("on recoit un dislike", dislike);
+    dbDislike.value.unshift(dislike);
   });
-    $app.service('dislike').on('delete', (dislike) => {
-    console.log("on recoit un didislike" + dislike);
+
+  $app.service('dislike').on('delete', (dislike) => {
+    console.log("on recoit un didislike", dislike);
     getManyDislike();
   });
-  $app.service('commentaire').on('create', (commentaire) => {
-    console.log("on recoit un commentaire" + commentaire);
-    //commentaire.isNew = true;
-    commentaires.value.unshift(commentaire); // Ajouter le nouveau commentaire
+
+  $app.service('commentaire').on('create', async (commentaire) => {
+    console.log("on recoit un commentaire", commentaire);
+
+    try {
+      const userData = await $app.service("user").findUnique({
+        where: { pseudo: commentaire.authorId },
+      });
+
+      commentaire.photoAuthor = userData?.photo || null;
+    } catch (error) {
+      console.error("Erreur lors de la récupération de l'auteur du commentaire :", error);
+      commentaire.photoAuthor = null;
+    }
+
+    commentaires.value.unshift(commentaire);
   });
+
   getManyPosts();
   getManyCommentaires();
   getManyDislike();
