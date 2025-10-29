@@ -55,7 +55,7 @@ async function handleLogin(){
 
     success.value = "Connexion réussie ✅";
     sessionStorage.setItem("pseudo_user", pseudo.value);
-    router.push('/');
+    window.location.href = '/';
 
   } catch (err) {
     console.error(err);
