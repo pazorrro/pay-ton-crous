@@ -96,10 +96,7 @@ function closeModal() {
                 <label class="form-label">Email</label>
                 <input v-model="user.email" type="email" class="form-control" />
               </div>
-              <div class="mb-3">
-                <label class="form-label">Photo</label>
-                <input v-model="user.photo" type="text" class="form-control" />
-              </div>
+                <input v-model="user.photo" type="hidden" class="form-control" />
               <div class="mb-3">
                 <label class="form-label">École</label>
                 <input v-model="user.ecole" type="text" class="form-control" />
