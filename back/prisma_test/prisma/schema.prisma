@@ -1,28 +1,55 @@
 generator client {
-   provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
 }
 
 model User {
-   id          Int       @default(autoincrement()) @id
-   name        String
-
-   posts       Post[]
-}
-
-model Todo {
-   id          Int       @default(autoincrement()) @id
-   label        String
+  pseudo      String        @id @unique
+  mdp         String
+  email       String
+  photo       String
+  ecole       String
+  posts       Post[]        @relation("UserPosts")
+  Commentaire Commentaire[]
+  Dislike     Dislike[]
 }
 
 model Post {
-   id          Int       @default(autoincrement()) @id
-   text        String
-   authorId    Int
+  id          Int    @id @default(autoincrement())
+  crous       String
+  photo       String
+  titre       String
+  description String
+  date        String
 
-   author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorPseudo String
+  author       User   @relation("UserPosts", fields: [authorPseudo], references: [pseudo], onDelete: Cascade)
+
+  Commentaire Commentaire[]
+  Dislike     Dislike[]
+}
+
+model Dislike {
+  postId Int
+  userId String
+  author User   @relation(fields: [userId], references: [pseudo], onDelete: Cascade)
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([postId, userId])
+}
+
+model Commentaire {
+  id    Int    @id @default(autoincrement())
+  texte String
+  date  String
+
+  postId   Int
+  authorId String
+  author   User   @relation(fields: [authorId], references: [pseudo], onDelete: Cascade)
+  post     Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
 datasource db {
-   provider = "sqlite"
-   url      = "file:./dev.db"
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
